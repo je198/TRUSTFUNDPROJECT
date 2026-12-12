@@ -1,0 +1,222 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'jeremiaalex198@gmail.com'
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'code', 'title', 'country', 'location', 'sectorCategory', 'status',
+        'allocatedBudgetUsd', 'disbursedUsd', 'completionPercent',
+        'contractorName', 'targetCompletionDate', 'summary',
+        'updatedByUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'code', 'title', 'country', 'location', 'sectorCategory', 'status',
+        'allocatedBudgetUsd', 'disbursedUsd', 'completionPercent',
+        'contractorName', 'targetCompletionDate', 'summary',
+        'updatedByUid', 'createdAt', 'updatedAt'
+      ])
+      && data.code is string && data.code.size() >= 3 && data.code.size() <= 32 && data.code.matches('^[A-Z0-9\\-]+$')
+      && data.title is string && data.title.size() >= 4 && data.title.size() <= 140
+      && data.country in ['Kenya', 'Tanzania', 'Uganda', 'Rwanda', 'Burundi', 'South Sudan', 'DR Congo']
+      && data.location is string && data.location.size() >= 2 && data.location.size() <= 100
+      && data.sectorCategory in ['Civil Works', 'Water Infrastructure', 'Agricultural Logistics', 'Rural Roads', 'Public Facilities']
+      && data.status in ['Active Works', 'Procurement', 'Completed']
+      && data.allocatedBudgetUsd is number && data.allocatedBudgetUsd >= 0 && data.allocatedBudgetUsd <= 500000000
+      && data.disbursedUsd is number && data.disbursedUsd >= 0 && data.disbursedUsd <= 500000000
+      && data.completionPercent is number && data.completionPercent >= 0 && data.completionPercent <= 100
+      && data.contractorName is string && data.contractorName.size() >= 2 && data.contractorName.size() <= 120
+      && data.targetCompletionDate is string && data.targetCompletionDate.size() >= 4 && data.targetCompletionDate.size() <= 32
+      && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 1200
+      && data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 && data.updatedByUid == request.auth.uid
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+        'referenceNumber', 'tenderRef', 'track', 'applicantName', 'organization',
+        'email', 'phone', 'country', 'yearsExperience', 'proposedRemunerationOrBidUsd',
+        'qualificationsSummary', 'executiveSummary', 'status', 'reviewerNotes',
+        'submittedByUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'referenceNumber', 'tenderRef', 'track', 'applicantName', 'organization',
+        'email', 'phone', 'country', 'yearsExperience', 'proposedRemunerationOrBidUsd',
+        'qualificationsSummary', 'executiveSummary', 'status', 'reviewerNotes',
+        'submittedByUid', 'createdAt', 'updatedAt'
+      ])
+      && data.referenceNumber is string && data.referenceNumber.size() >= 8 && data.referenceNumber.size() <= 32 && data.referenceNumber.matches('^TFP-2220-[A-Z0-9]+$')
+      && data.tenderRef == '2220/BATCH.160/2023/FAO'
+      && data.track in ['Project Director', 'Construction Bid']
+      && data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 120
+      && data.organization is string && data.organization.size() >= 2 && data.organization.size() <= 140
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 160 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+      && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+      && data.country is string && data.country.size() >= 2 && data.country.size() <= 80
+      && data.yearsExperience is number && data.yearsExperience >= 0 && data.yearsExperience <= 70
+      && data.proposedRemunerationOrBidUsd is number && data.proposedRemunerationOrBidUsd >= 0 && data.proposedRemunerationOrBidUsd <= 500000000
+      && data.qualificationsSummary is string && data.qualificationsSummary.size() >= 10 && data.qualificationsSummary.size() <= 1500
+      && data.executiveSummary is string && data.executiveSummary.size() >= 20 && data.executiveSummary.size() <= 3000
+      && data.status in ['Submitted', 'Under Review', 'Shortlisted', 'Archived']
+      && data.reviewerNotes is string && data.reviewerNotes.size() <= 1500
+      && data.submittedByUid is string && data.submittedByUid.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidReceipt(data) {
+      return data.keys().hasAll([
+        'referenceNumber', 'submissionId', 'tenderRef', 'track', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'referenceNumber', 'submissionId', 'tenderRef', 'track', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.referenceNumber is string && data.referenceNumber.size() >= 8 && data.referenceNumber.size() <= 32 && data.referenceNumber.matches('^TFP-2220-[A-Z0-9]+$')
+      && data.submissionId is string && isValidId(data.submissionId)
+      && data.tenderRef == '2220/BATCH.160/2023/FAO'
+      && data.track in ['Project Director', 'Construction Bid']
+      && data.status in ['Submitted', 'Under Review', 'Shortlisted', 'Archived']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'role', 'grantedByUid', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'grantedByUid', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.role in ['director', 'officer']
+        && data.grantedByUid is string && data.grantedByUid == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. EAC Construction Projects (Public portfolio read, Admin write)
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'title', 'country', 'location', 'sectorCategory', 'status',
+          'allocatedBudgetUsd', 'disbursedUsd', 'completionPercent',
+          'contractorName', 'targetCompletionDate', 'summary',
+          'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // 2. Tender Submissions (PII Isolated: Admin or own verified submitter read; atomic receipt create)
+    match /submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && (
+        isAdmin() || (isVerifiedUser() && existing().submittedByUid == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.submittedByUid == request.auth.uid);
+      allow create: if isValidId(submissionId)
+        && isValidSubmission(incoming())
+        && incoming().status == 'Submitted'
+        && incoming().reviewerNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isVerifiedUser() && incoming().submittedByUid == request.auth.uid) ||
+          (request.auth == null && incoming().submittedByUid == '')
+        )
+        && existsAfter(/databases/$(database)/documents/submissionReceipts/$(incoming().referenceNumber))
+        && getAfter(/databases/$(database)/documents/submissionReceipts/$(incoming().referenceNumber)).data.submissionId == submissionId
+        && getAfter(/databases/$(database)/documents/submissionReceipts/$(incoming().referenceNumber)).data.status == 'Submitted';
+      allow update: if isAdmin()
+        && isValidId(submissionId)
+        && isValidSubmission(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().referenceNumber == existing().referenceNumber
+        && incoming().tenderRef == existing().tenderRef
+        && incoming().submittedByUid == existing().submittedByUid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewerNotes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(submissionId);
+    }
+
+    // 3. Non-PII Submission Receipts (Single-doc verification lookup only, no list scraping)
+    match /submissionReceipts/{receiptId} {
+      allow get: if isValidId(receiptId);
+      allow list: if false;
+      allow create: if isValidId(receiptId)
+        && isValidReceipt(incoming())
+        && incoming().referenceNumber == receiptId
+        && incoming().status == 'Submitted'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/submissions/$(incoming().submissionId))
+        && getAfter(/databases/$(database)/documents/submissions/$(incoming().submissionId)).data.referenceNumber == receiptId;
+      allow update: if isAdmin()
+        && isValidId(receiptId)
+        && isValidReceipt(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().referenceNumber == existing().referenceNumber
+        && incoming().submissionId == existing().submissionId
+        && incoming().tenderRef == existing().tenderRef
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(receiptId);
+    }
+
+    // 4. Zonal Office Admin Registry
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isVerifiedUser() && adminUid == request.auth.uid));
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdmin(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdmin(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role', 'grantedByUid']);
+      allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
+    }
+  }
+}

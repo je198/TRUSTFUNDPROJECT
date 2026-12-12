@@ -1,0 +1,8 @@
+{
+  "name": "Trust Fund Project E.A.C. — Tender Portal",
+  "description": "Official tender portal and Project Director construction oversight workspace for Tender No. 2220/BATCH.160/2023/FAO under the F.A.O. Zonal Office Nairobi – Kenya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

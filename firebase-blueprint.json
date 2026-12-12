@@ -1,0 +1,371 @@
+{
+  "entities": {
+    "ConstructionProject": {
+      "title": "ConstructionProject",
+      "description": "EAC Construction Sector infrastructure project tracked under Trust Fund Project E.A.C.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Official project reference code (e.g., EAC-CON-01)"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 140,
+          "description": "Official construction project title"
+        },
+        "country": {
+          "type": "string",
+          "enum": [
+            "Kenya",
+            "Tanzania",
+            "Uganda",
+            "Rwanda",
+            "Burundi",
+            "South Sudan",
+            "DR Congo"
+          ],
+          "description": "EAC Partner State"
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "City, corridor, or site locality"
+        },
+        "sectorCategory": {
+          "type": "string",
+          "enum": [
+            "Civil Works",
+            "Water Infrastructure",
+            "Agricultural Logistics",
+            "Rural Roads",
+            "Public Facilities"
+          ],
+          "description": "Construction sector classification"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Active Works",
+            "Procurement",
+            "Completed"
+          ],
+          "description": "Current execution phase"
+        },
+        "allocatedBudgetUsd": {
+          "type": "number",
+          "description": "Approved Trust Fund allocation in USD"
+        },
+        "disbursedUsd": {
+          "type": "number",
+          "description": "Total capital disbursed to date in USD"
+        },
+        "completionPercent": {
+          "type": "number",
+          "description": "Physical construction progress from 0 to 100"
+        },
+        "contractorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Lead engineering contractor or procurement stage"
+        },
+        "targetCompletionDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "description": "Scheduled handover quarter or ISO date"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200,
+          "description": "Technical scope and deliverables summary"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of authorized Zonal Office official who last updated the record"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp"
+        }
+      },
+      "required": [
+        "code",
+        "title",
+        "country",
+        "location",
+        "sectorCategory",
+        "status",
+        "allocatedBudgetUsd",
+        "disbursedUsd",
+        "completionPercent",
+        "contractorName",
+        "targetCompletionDate",
+        "summary",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TenderSubmission": {
+      "title": "TenderSubmission",
+      "description": "Private candidate application or construction bid dossier for Tender No 2220/BATCH.160/2023/FAO",
+      "type": "object",
+      "properties": {
+        "referenceNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32,
+          "pattern": "^TFP-2220-[A-Z0-9]+$",
+          "description": "Unique verifiable receipt ID matching submissionReceipts doc ID"
+        },
+        "tenderRef": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 64,
+          "description": "Official tender batch reference"
+        },
+        "track": {
+          "type": "string",
+          "enum": [
+            "Project Director",
+            "Construction Bid"
+          ],
+          "description": "Submission category"
+        },
+        "applicantName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Full legal name of candidate or authorized signatory"
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Current organization or engineering firm"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Official correspondence email"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40,
+          "description": "Contact telephone number"
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Country of residence or registration"
+        },
+        "yearsExperience": {
+          "type": "number",
+          "description": "Years of senior construction or trust fund management experience"
+        },
+        "proposedRemunerationOrBidUsd": {
+          "type": "number",
+          "description": "Proposed annual compensation or contract bid estimate in USD"
+        },
+        "qualificationsSummary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500,
+          "description": "Academic, engineering registration, and past EAC program credentials"
+        },
+        "executiveSummary": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 3000,
+          "description": "Technical methodology, leadership approach, or bid execution plan"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Submitted",
+            "Under Review",
+            "Shortlisted",
+            "Archived"
+          ],
+          "description": "Current Zonal Office evaluation status"
+        },
+        "reviewerNotes": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Internal review notes recorded by Zonal Office / Project Director"
+        },
+        "submittedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Authenticated user UID if signed in during submission, or empty string for public submission"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp"
+        }
+      },
+      "required": [
+        "referenceNumber",
+        "tenderRef",
+        "track",
+        "applicantName",
+        "organization",
+        "email",
+        "phone",
+        "country",
+        "yearsExperience",
+        "proposedRemunerationOrBidUsd",
+        "qualificationsSummary",
+        "executiveSummary",
+        "status",
+        "reviewerNotes",
+        "submittedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubmissionReceipt": {
+      "title": "SubmissionReceipt",
+      "description": "Non-PII public status verification receipt keyed by referenceNumber",
+      "type": "object",
+      "properties": {
+        "referenceNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32,
+          "pattern": "^TFP-2220-[A-Z0-9]+$"
+        },
+        "submissionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tenderRef": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 64
+        },
+        "track": {
+          "type": "string",
+          "enum": [
+            "Project Director",
+            "Construction Bid"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Submitted",
+            "Under Review",
+            "Shortlisted",
+            "Archived"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceNumber",
+        "submissionId",
+        "tenderRef",
+        "track",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Zonal Office / Project Director administrator record",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "director",
+            "officer"
+          ]
+        },
+        "grantedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "email",
+        "role",
+        "grantedByUid",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/ConstructionProject"
+      },
+      "description": "Publicly readable EAC Construction Sector projects managed by Zonal Office / Project Director admins"
+    },
+    "/submissions/{submissionId}": {
+      "schema": {
+        "$ref": "#/entities/TenderSubmission"
+      },
+      "description": "Private candidate applications and construction bids containing PII, readable only by Zonal Office admins or the submitting authenticated user"
+    },
+    "/submissionReceipts/{receiptId}": {
+      "schema": {
+        "$ref": "#/entities/SubmissionReceipt"
+      },
+      "description": "Non-PII receipt verification documents keyed by referenceNumber for individual get lookup"
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Role registry for authorized F.A.O. Zonal Office Nairobi staff"
+    }
+  }
+}
